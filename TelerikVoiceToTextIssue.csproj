@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0-android;net11.0-ios</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ApplicationTitle>Accessible result selection</ApplicationTitle>
+    <ApplicationId>org.example.talkbackresults</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <SupportedOSPlatformVersion>18.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <SupportedOSPlatformVersion>33.0</SupportedOSPlatformVersion>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <IntermediateOutputPath Condition="'$(OS)' == 'Windows_NT' and '$(LocalAppData)' != ''">$(LocalAppData)\TalkBackRepro\$([MSBuild]::StableStringHash('$(MSBuildProjectDirectory)'))\$(Configuration)\</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
+    <PackageReference Include="Telerik.UI.for.Maui" Version="16.0.0" />
+    <PackageReference Include="Telerik.Licensing" Version="1.11.3" />
+    <PackageReference Include="Esri.ArcGISRuntime.Maui" Version="300.2.0" />
+  </ItemGroup>
+</Project>

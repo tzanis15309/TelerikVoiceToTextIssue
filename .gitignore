@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.binlog
+*.apk
+*.aab
+*.keystore
+*.pfx
+telerik-license.*
+*.tlic

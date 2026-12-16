@@ -19,11 +19,8 @@ internal sealed class EventProbeHandler : ContentViewHandler
             if (e?.EventType is EventTypes.ViewAccessibilityFocused or EventTypes.ViewAccessibilityFocusCleared
                 or EventTypes.ViewClicked or EventTypes.ViewSelected)
             {
-                // child is the forwarding subtree, not necessarily the originating node.
-                // Avoid logging input text, descriptions, or coordinates.
-                using var source = e.Source;
-                EventProbe.Record(
-                    $"{e.EventType} class={e.ClassName} sourceId={source?.ViewIdResourceName ?? "(unavailable)"}");
+                // Android has not sealed this event yet; reading Source here throws.
+                EventProbe.Record($"{e.EventType} class={e.ClassName}");
             }
             return base.OnRequestSendAccessibilityEvent(child, e);
         }

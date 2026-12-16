@@ -20,7 +20,19 @@ These are **observations from the original comparison harness**, on a Samsung SM
 
 A sheet is not required for the Android failure. Those tests switched both the search and collection controls, so they do **not** by themselves attribute the defect to `RadCollectionView`, ArcGIS, or any particular vendor.
 
-**Standalone app validation:** both target frameworks compiled on Windows with .NET 11. The Android debug APK was installed on the SM-X210 and launched; the default Telerik result list and selection diagnostics were present. The gesture comparisons below still need to be repeated in this standalone app. The Windows build did not produce an iOS app bundle; no iOS device or VoiceOver result has been verified.
+### Standalone app: Android TalkBack results
+
+Tested on the same Samsung SM-X210 with TalkBack and touch exploration enabled. Every case below used **Plain view** (no visible ArcGIS map), the same MAUI search field, and **Telerik ItemTapped mode off**. "Map view" is the accessibility label on the plain background.
+
+| Collection | Background label | Exclude background | What TalkBack said and what the app did |
+| --- | --- | --- | --- |
+| Telerik | On | Off | "Map view, out of list"; no new activation. Swiping right could focus a row, but double-tapping did not activate it. |
+| MAUI | On | Off | Read the row; double-tap selected it and announced "selected." |
+| MAUI | Off | Off | Read the row; double-tap selected it and announced "selected." |
+| Telerik | Off | Off | Read the row; double-tap selected it, but there was no spoken selection confirmation. |
+| Telerik | On | On | Read the row; double-tap selected it, again without spoken selection confirmation. |
+
+These are two distinct observations: **failure to activate** with the labelled background exposed, and **successful but silent selection**. Turning off the combined row description did not resolve either Telerik behavior. The observations are specific to this Android device and configuration. Both platform targets compiled on Windows; no iOS app bundle or VoiceOver result was verified.
 
 ## Build and run
 
@@ -44,10 +56,9 @@ Use an `ios-arm64` build with an Apple development team, a provisioned bundle id
 
 ## Repeat the comparison
 
-1. With the screen reader off, tap a row and check `Selected` and `Activations`. Reopen the app before the first screen-reader trial. Enable TalkBack or VoiceOver in device settings; this app does not enable services.
-2. Leave the defaults: **Telerik**, **ArcGIS map**, **Label background wrapper on**, **Combined result description on**, **ItemTapped off**, **Exclude background off**. Touch a fresh row and double-tap. Separately, swipe to another row and double-tap. Record which element was announced, where the outline moved, the selected row and the activation count. Selecting an already-selected row need not raise a new selection event.
-3. Use **Show/hide options**, change **only the collection to MAUI**, then hide the options and repeat. Restore Telerik and change **only the background to Plain view**. Failure with the plain view means a native map is not necessary to trigger it.
-4. Return to the failing baseline for each independent trial: remove only the wrapper label; disable only the combined row description; then enable only **Telerik ItemTapped mode** (`SelectionMode=None`, recording the tapped item). This distinguishes focus movement from selection-event behavior. Changing the list configuration or filter resets selection and counts.
-5. In a failing scenario, enable **Exclude background while results are open**. The background remains drawn. Verify selection, close results and navigate back to the map, then reopen. Repeat after backgrounding/resuming the app. This harness uses a plain overlay, not a swipe-dismissable sheet.
+1. Enable TalkBack in Android accessibility settings and open **Accessible result selection**. Under **Show/hide options**, choose **Telerik** and **Plain view**. Turn **Label background wrapper** and **Combined result description** on. Leave **Telerik ItemTapped mode** and **Exclude background while results are open** off. Hide the options; leave results open.
+2. Note the footer's `Selected` and `Activations`. Touch an unselected row (for example, *Dune Pier*), listen, then double-tap and listen again. Separately, swipe right to another row and double-tap. Record the spoken words, selected row, and count before and after each gesture. Reaching a row is focus, not selection; an unchanged count and unchanged selection mean no new activation was recorded.
+3. Switch only the collection to **MAUI** and repeat. Then turn only the background label **off** and repeat. Keeping the label off, switch back to **Telerik** and repeat. This compares spoken confirmation for the same successful selection.
+4. With Telerik still selected, turn **Combined result description off** and repeat. Turn only the background label **on** and repeat the failing baseline. Finally, enable only **Exclude background while results are open** and repeat. Check activation and spoken confirmation separately. Changing exclusion preserves the prior selection and count, so test a different row and compare the count rather than expecting it to start at zero.
 
 For Android event evidence, start `adb logcat -v time -s ResultFocus:I` **before** the gesture. The page logs the event type and class for forwarded accessibility-focus gained/cleared, click and selection events. It does not read the source node, request focus, perform accessibility actions, or run an accessibility service. A forwarded event is not proof of what TalkBack spoke. On iOS, inspect the debugger/application console for `ResultFocus` (accessibility focus notifications and result activations). Include OS, device, screen reader/version, exact options, touch vs. swipe, announcement and counter before/after when reporting a result. Use synthetic data only in shared traces or recordings.
